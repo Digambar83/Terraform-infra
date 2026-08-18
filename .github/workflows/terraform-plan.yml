@@ -37,3 +37,7 @@ jobs:
       - name: Terraform Plan
         working-directory: ./environment/preprod
         run: terraform plan
+
+      - name: Terraform Apply
+        working-directory: ./environment/pre-prod
+        run: terraform apply -auto-approve
