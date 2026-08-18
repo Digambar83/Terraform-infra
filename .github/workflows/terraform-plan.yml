@@ -1,43 +1,126 @@
+name: Terraform Plan and Apply
+
 on:
   push:
     branches:
-      - feature/new
+      - feature/dev
       - main
 
   workflow_dispatch:
 
 jobs:
+
+  # ==========================================
+  # FEATURE BRANCH - TERRAFORM PLAN
+  # ==========================================
   terraform-plan:
+    name: Terraform Plan
     if: github.ref == 'refs/heads/feature/new'
     runs-on: self-hosted
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Terraform Init
-        working-directory: ./environment/pre-prod
-        run: terraform init
+      - name: Check Workspace
+        shell: powershell
+        run: |
+          Write-Host "Current Directory:"
+          Get-Location
 
-      - name: Terraform Plan
-        working-directory: ./environment/pre-prod
-        run: terraform plan
+          Write-Host "GitHub Workspace:"
+          Write-Host $env:GITHUB_WORKSPACE
 
-  terraform-apply:
-    if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+          Write-Host "Repository Files:"
+          Get-ChildItem
 
-    steps:
-      - uses: actions/checkout@v4
+          Write-Host "Environment Folder:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\environment"
+
+          Write-Host "Pre-Prod Folder:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\environment\pre-prod"
 
       - name: Azure Login
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: Terraform Version
+        shell: powershell
+        run: terraform version
+
       - name: Terraform Init
-        working-directory: ./environment/pre-prod
-        run: terraform init
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform init
+
+      - name: Terraform Validate
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform validate
+
+      - name: Terraform Plan
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform plan
+
+
+  # ==========================================
+  # MAIN BRANCH - TERRAFORM APPLY
+  # ==========================================
+  terraform-apply:
+    name: Terraform Apply
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Workspace
+        shell: powershell
+        run: |
+          Write-Host "Current Directory:"
+          Get-Location
+
+          Write-Host "GitHub Workspace:"
+          Write-Host $env:GITHUB_WORKSPACE
+
+          Write-Host "Repository Files:"
+          Get-ChildItem
+
+          Write-Host "Environment Folder:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\environment"
+
+          Write-Host "Pre-Prod Folder:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\environment\pre-prod"
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Terraform Version
+        shell: powershell
+        run: terraform version
+
+      - name: Terraform Init
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform init
+
+      - name: Terraform Validate
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform validate
 
       - name: Terraform Apply
-        working-directory: ./environment/pre-prod
-        run: terraform apply -auto-approve
+        shell: powershell
+        run: |
+          Set-Location "$env:GITHUB_WORKSPACE\environment\pre-prod"
+          terraform apply -auto-approve
