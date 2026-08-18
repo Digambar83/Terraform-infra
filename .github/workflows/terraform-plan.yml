@@ -28,6 +28,17 @@ jobs:
         shell: powershell
         run: terraform version
 
+      - name: Find Terraform files
+        shell: powershell
+        run: |
+         Write-Host "GITHUB WORKSPACE:"
+         Write-Host $env:GITHUB_WORKSPACE
+
+         Write-Host "ALL FILES AND FOLDERS:"
+         Get-ChildItem $env:GITHUB_WORKSPACE -Recurse -File |
+         Where-Object { $_.Extension -eq ".tf" } |
+         Select-Object -ExpandProperty FullName
+
       - name: Terraform Init
         shell: powershell
         run: |
